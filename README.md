@@ -36,7 +36,7 @@
 <h3 align="center">DSLR Camera Trap</h3>
 
   <p align="center">
-    project_description
+    A low-cost PIR motion trigger for DSLR wildlife camera traps
     <br />
     <a href="https://github.com/Grim-Squeaker/Camera-Trap"><strong>Explore the docs »</strong></a>
     <br />
@@ -84,7 +84,7 @@ This is a collection of information to create camera trapping equipment. The goa
 
 ### Built With
 
-* Arduino
+* PlatformIO (Arduino framework)
 * EasyEDA
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -110,6 +110,37 @@ My current version has 3D printed parts and a custom circuit board but you do no
 
 ### Construction
 
+
+### Building the Firmware
+
+The firmware is a PlatformIO project in the `Camera-Trap` folder. Open it in VS Code with the PlatformIO extension, or from the command line:
+
+```sh
+cd Camera-Trap
+pio run -t upload
+pio device monitor   # optional, 9600 baud debug output
+```
+
+PlatformIO downloads all the libraries automatically. The original Arduino sketch is kept in `archive/` for reference.
+
+### Using the Trigger
+
+Turn the encoder to move through the menu and click to select. Click again to leave an edit page.
+
+| Item | What it does |
+| --- | --- |
+| Shots | Number of photos taken per trigger (1-99) |
+| Wait | Time between motion and the first photo |
+| Gap | Time between photos, also a cooldown after the last one |
+| Sensor | Turns the light sensor on or off |
+| Night | With the sensor on, ON only shoots in the dark and OFF only in daylight |
+| Light | Light sensor cutoff. The edit page shows the live reading so you can calibrate it on site |
+| &lt;Test&gt; | Fires the camera once using the current settings |
+| &lt;Start&gt; | Turns off the display and sleeps until the PIR sees motion |
+
+Settings are saved and survive a battery change. If the menu is left alone for 2 minutes the trap starts on its own. Press the encoder button while the trap is running to get back to the menu.
+
+The onboard LED blinks for the first 30 seconds after power on while the PIR settles. The trap won't fire during that time.
 
 ### Equipment
 
@@ -153,7 +184,7 @@ Don't forget to give the project a star! Thanks again!
 <!-- LICENSE -->
 ## License
 
-Distributed under the GNU GPLv3. See `LICENSE.txt` for more information.
+Distributed under the GNU GPLv3. See `LICENSE` for more information.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -172,6 +203,7 @@ Project Link: [https://github.com/Grim-Squeaker/Camera-Trap](https://github.com/
 -->
 
 <!-- ACKNOWLEDGMENTS -->
+<!--
 ## Acknowledgments
 
 * []()
@@ -179,6 +211,7 @@ Project Link: [https://github.com/Grim-Squeaker/Camera-Trap](https://github.com/
 * []()
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
+-->
 
 
 
@@ -193,5 +226,5 @@ Project Link: [https://github.com/Grim-Squeaker/Camera-Trap](https://github.com/
 [issues-shield]: https://img.shields.io/github/issues/Grim-Squeaker/Camera-Trap.svg?style=for-the-badge
 [issues-url]: https://github.com/Grim-Squeaker/Camera-Trap/issues
 [license-shield]: https://img.shields.io/github/license/Grim-Squeaker/Camera-Trap.svg?style=for-the-badge
-[license-url]: https://github.com/Grim-Squeaker/Camera-Trap/blob/master/LICENSE.txt
+[license-url]: https://github.com/Grim-Squeaker/Camera-Trap/blob/main/LICENSE
 
