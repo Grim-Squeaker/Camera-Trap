@@ -135,6 +135,7 @@ Turn the encoder to move through the menu and click to select. Click again to le
 | Sensor | Turns the light sensor on or off |
 | Night | With the sensor on, ON only shoots in the dark and OFF only in daylight |
 | Light | Light sensor cutoff. The edit page shows the live reading so you can calibrate it on site |
+| &lt;Focus&gt; | Holds a half press for 1 second to test the camera's focus/wake line |
 | &lt;Test&gt; | Fires the camera once using the current settings |
 | &lt;Start&gt; | Turns off the display and sleeps until the PIR sees motion |
 

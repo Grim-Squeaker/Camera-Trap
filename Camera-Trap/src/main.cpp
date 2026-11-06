@@ -27,6 +27,7 @@ bool warmUpPir();
 void sleepUntilWake();
 bool CheckLighting();
 void TriggerCamera();
+void TestHalfPress();
 void loadSettings();
 void saveSettings();
 void haltWithError();
@@ -50,16 +51,18 @@ const int MaxLightCutoff = 1020;
 const unsigned long MenuTimeout = 120000UL;   // Auto-start after 2 minutes idle in the menu
 const unsigned long PirWarmupMs = 30000UL;    // PIR randomly triggers for ~30s after power on
 const unsigned long LightRefreshMs = 250;
+const int WakeHoldMs = 200;       // Minimum half press before the first shot
 
-enum MenuItem {ItemShots, ItemDelay, ItemGap, ItemSensor, ItemNight, ItemLight, ItemTest, ItemStart, MenuSize};
-const char* const mainMenu[MenuSize] = {"Shots:", "Wait:", "Gap:", "Sensor:", "Night:", "Light:", "<Test>", "<Start>"};
+enum MenuItem {ItemShots, ItemDelay, ItemGap, ItemSensor, ItemNight, ItemLight, ItemFocus, ItemTest, ItemStart, MenuSize};
+const char* const mainMenu[MenuSize] = {"Shots:", "Wait:", "Gap:", "Sensor:", "Night:", "Light:", "<Focus>", "<Test>", "<Start>"};
 /*
 Shots  - Number of photos taken once awake before retriggered
-Wait   - Time between wake up and first photo taken
+Wait   - Extra time half press is held before the first photo. Gives a sleeping camera time to wake
 Gap    - Time between photos (also acts as a cooldown after the last one)
 Sensor - Turns light sensor on or off
 Night  - If light sensor is on, determines if the camera should trigger in light or dark conditions
 Light  - Light sensor cutoff. The edit page shows the live sensor reading for calibration
+<Focus> - Holds half press for a second to test the focus/wake line
 <Test> - Triggers Camera
 <Start> - Turns off display and enters sleep mode until the PIR triggers.
           Press the encoder button while sleeping to return to the menu.
@@ -297,6 +300,9 @@ void handleClick(){
       settings.nightOnly = !settings.nightOnly;
       saveSettings();
       break;
+    case ItemFocus:
+      TestHalfPress();
+      break;
     case ItemTest:
       TriggerCamera();
       break;
@@ -417,11 +423,10 @@ bool CheckLighting(){
 
 void TriggerCamera(){
     Serial.println(F("CameraTriggered"));
+    // Hold half press through the whole burst like a finger would. Releasing it
+    // before the shutter lets a sleeping camera miss the first shot while it wakes.
     digitalWrite(CameraHalfPressPin, HIGH);
-    digitalWrite(OnBoardLedPin, HIGH);
-    delay(200);
-    digitalWrite(CameraHalfPressPin, LOW);
-    digitalWrite(OnBoardLedPin, LOW);
+    delay(WakeHoldMs);
     delay(settings.stDelay);
     for(int i = 0; i < settings.numShots; i++){
       digitalWrite(CameraTriggerPin, HIGH);
@@ -429,8 +434,22 @@ void TriggerCamera(){
       delay(500);
       digitalWrite(CameraTriggerPin, LOW);
       digitalWrite(OnBoardLedPin, LOW);
-      delay(settings.btwDelay);
+      if(i < settings.numShots - 1){
+        delay(settings.btwDelay);
+      }
     }
+    digitalWrite(CameraHalfPressPin, LOW);
+    delay(settings.btwDelay);   // Cooldown before the trap can retrigger
+ }
+
+// Half press only, held long enough to see the camera wake and focus
+void TestHalfPress(){
+    Serial.println(F("HalfPressTest"));
+    digitalWrite(CameraHalfPressPin, HIGH);
+    digitalWrite(OnBoardLedPin, HIGH);
+    delay(1000);
+    digitalWrite(CameraHalfPressPin, LOW);
+    digitalWrite(OnBoardLedPin, LOW);
  }
 
 void loadSettings(){
